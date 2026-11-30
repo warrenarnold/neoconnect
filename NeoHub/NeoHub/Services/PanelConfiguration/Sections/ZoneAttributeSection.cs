@@ -1,3 +1,5 @@
+using DSC.TLink.ITv2.Messages;
+
 namespace NeoHub.Services.PanelConfiguration.Sections;
 
 /// <summary>
@@ -11,6 +13,20 @@ public class ZoneAttributeSection(PanelCapabilities capabilities)
     public override int MaxItems => Capabilities.MaxZones;
 
     protected override ushort[] GetItemAddress(int item) => [2, (ushort)item];
+
+    // Warren's build: the HS2128 answers a 128-zone bulk read of [002] with zeros, so read in batches of 32.
+    public override async Task ReadAllAsync(SendSectionRead send, CancellationToken ct)
+    {
+        var data = new byte[MaxItems * 2];
+        for (int start = 1; start <= MaxItems; start += 32)
+        {
+            int n = Math.Min(32, MaxItems - start + 1);
+            var r = await send(new SectionRead { SectionAddress = [2, (ushort)start], Count = (byte)n }, ct);
+            if (r?.SectionData is { } d)
+                Array.Copy(d, 0, data, (start - 1) * 2, Math.Min(d.Length, n * 2));
+        }
+        Import(data);
+    }
 
     protected override ZoneAttributes[] DeserializeAll(byte[] data, int count)
     {
