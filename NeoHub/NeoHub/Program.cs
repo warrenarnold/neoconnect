@@ -141,6 +141,7 @@ namespace NeoHub
 
             NeoHub.Api.ConfigApi.MapConfigApi(app);
             NeoHub.Api.ArmApi.MapArmApi(app);
+            NeoHub.Api.SweepApi.MapSweepApi(app);
 
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
