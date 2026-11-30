@@ -1,4 +1,4 @@
-﻿using DSC.TLink.ITv2.Messages;
+using DSC.TLink.ITv2.Messages;
 
 namespace NeoHub.Services.PanelConfiguration.Sections;
 
@@ -118,7 +118,7 @@ public class ZoneAssignmentSection : IConfigSection
             {
                 int zoneIndex = byteIdx * 8 + bit;
                 if (zoneIndex < zones.Length && zones[zoneIndex])
-                    bitmap |= (byte)(0x80 >> bit);
+                    bitmap |= (byte)(0x01 << bit);
             }
 
             var result = await send(
@@ -229,7 +229,7 @@ public class ZoneAssignmentSection : IConfigSection
                 int zoneIndex = byteIndex * 8 + bit;
                 if (zoneIndex >= maxZones) return;
 
-                _assignments[partitionIndex, zoneIndex] = (bitmap & (0x80 >> bit)) != 0;
+                _assignments[partitionIndex, zoneIndex] = (bitmap & (0x01 << bit)) != 0;
             }
         }
     }
@@ -246,7 +246,7 @@ public class ZoneAssignmentSection : IConfigSection
             {
                 int zoneIndex = byteIndex * 8 + bit;
                 if (zoneIndex < maxZones && _assignments[partitionIndex, zoneIndex])
-                    bitmap |= (byte)(0x80 >> bit);
+                    bitmap |= (byte)(0x01 << bit);
             }
             data[byteIndex] = bitmap;
         }
