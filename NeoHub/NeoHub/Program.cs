@@ -139,6 +139,8 @@ namespace NeoHub
                 await handler.HandleConnectionAsync(context);
             });
 
+            NeoHub.Api.ConfigApi.MapConfigApi(app);
+
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 
