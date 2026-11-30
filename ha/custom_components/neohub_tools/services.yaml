@@ -1,0 +1,56 @@
+bypass_zone:
+  fields:
+    zone:
+      required: true
+      example: 22
+      selector:
+        number:
+          min: 1
+          max: 128
+          mode: box
+    bypass:
+      default: true
+      selector:
+        boolean:
+    code:
+      selector:
+        text:
+          type: password
+
+read_panel_config:
+  fields:
+    refresh:
+      default: false
+      selector:
+        boolean:
+set_zone_partitions:
+  fields:
+    zone:
+      required: true
+      example: 23
+      selector:
+        number:
+          min: 1
+          max: 128
+          mode: box
+    partitions:
+      required: true
+      example: [2]
+      selector:
+        select:
+          multiple: true
+          options: ["1", "2", "3", "4", "5", "6", "7", "8"]
+set_partition_enabled:
+  fields:
+    partition:
+      required: true
+      example: 2
+      selector:
+        number:
+          min: 2
+          max: 8
+          mode: box
+    enabled:
+      default: true
+      selector:
+        boolean:

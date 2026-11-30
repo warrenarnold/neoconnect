@@ -363,3 +363,14 @@ MigrationBackup/
 FodyWeavers.xsd
 /TLinkWebPortal/TLinkWebPortal/persist
 /NeoHub/NeoHub/persist
+
+# NeoConnect: never commit local/private data
+**/publish/
+addon/**/app/
+**/__pycache__/
+*.pyc
+tools/secrets.local.txt
+sweep/
+*.jsonl
+*.dls
+*.mdb

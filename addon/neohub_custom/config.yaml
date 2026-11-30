@@ -1,0 +1,25 @@
+name: "NeoHub (Warren build)"
+version: "0.0.6-w15"
+slug: "neohub_custom"
+description: "NeoHub 0.0.6 plus a panel programming API (/api/config)"
+url: "https://github.com/BrianHumlicek/NeoHub"
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8080
+panel_icon: mdi:shield-home
+panel_title: "NeoHub"
+ports:
+  3072/tcp: 3072
+  8080/tcp: null
+ports_description:
+  3072/tcp: "DSC Panel ITv2 connection"
+  8080/tcp: "NeoHub API (internal only; not exposed on the LAN)"
+map:
+  - addon_config:rw
+options: {}
+schema: {}
