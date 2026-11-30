@@ -17,6 +17,9 @@ namespace NeoHub.Services.Handlers
     /// </summary>
     public class PanelConfigurationHandler : INotificationHandler<SessionConnectedNotification>
     {
+        // Warren's build: Null-type zones stay visible so their open/closed state still reaches Home Assistant.
+        private const bool HideNullZones = false;
+
         private const int MaxLabelsPerRequest = 4;
 
         private readonly IMediator _mediator;
@@ -192,7 +195,7 @@ namespace NeoHub.Services.Handlers
 
             for (int z = 0; z < effectiveZones; z++)
             {
-                if (z < zoneDefs.Count && zoneDefs[z] == PanelConfiguration.Sections.ZoneDefinition.NullZone)
+                if (HideNullZones && z < zoneDefs.Count && zoneDefs[z] == PanelConfiguration.Sections.ZoneDefinition.NullZone)
                     continue;
 
                 var zoneNum = (byte)(z + 1);
@@ -391,7 +394,7 @@ namespace NeoHub.Services.Handlers
                 var status = response.ZoneStatusBytes[i];
 
                 // Skip null zones when config data is available
-                if (zoneDefs is not null
+                if (HideNullZones && zoneDefs is not null
                     && zoneIndex < zoneDefs.Count
                     && zoneDefs[zoneIndex] == PanelConfiguration.Sections.ZoneDefinition.NullZone)
                     continue;
