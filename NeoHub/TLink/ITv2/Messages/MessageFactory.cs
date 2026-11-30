@@ -105,6 +105,14 @@ namespace DSC.TLink.ITv2.Messages
 
             var messageType = message.GetType();
 
+            ushort? rawCode = message switch { RawMessage r => r.CommandCode, RawCommandMessage rc => rc.CommandCode, _ => null };
+            if (rawCode.HasValue)
+            {
+                var raw = new List<byte>([(byte)(rawCode.Value >> 8), (byte)(rawCode.Value & 0xFF)]);
+                raw.AddRange(BinarySerializer.Serialize(message));
+                return raw;
+            }
+
             if (!_typeLookup.TryGetValue(messageType, out ITv2Command command))
             {
                 throw new InvalidOperationException(
@@ -145,6 +153,8 @@ namespace DSC.TLink.ITv2.Messages
         public static ITv2Command GetCommand(IMessageData message)
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
+            if (message is RawMessage rm) return (ITv2Command)rm.CommandCode;
+            if (message is RawCommandMessage rcm) return (ITv2Command)rcm.CommandCode;
             var messageType = message.GetType();
 
             if (_typeLookup.TryGetValue(messageType, out var command))

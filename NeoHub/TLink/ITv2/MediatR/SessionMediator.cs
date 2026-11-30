@@ -47,6 +47,10 @@ namespace DSC.TLink.ITv2.MediatR
             try
             {
                 var result = await session.SendAsync(request.MessageData, cancellationToken);
+                PanelTrafficLog.Add(request.SessionID, "out", request.MessageData,
+                    result.IsFailure ? $"error={result.Error!.Value.Code}:{result.Error.Value.Message}" : null);
+                if (!result.IsFailure)
+                    PanelTrafficLog.Add(request.SessionID, "reply", result.Value);
 
                 if (result.IsFailure)
                 {
@@ -98,6 +102,7 @@ namespace DSC.TLink.ITv2.MediatR
         /// </summary>
         public async Task PublishNotificationAsync(string sessionId, IMessageData message)
         {
+            PanelTrafficLog.Add(sessionId, "in", message);
             try
             {
                 var messageType = message.GetType();
