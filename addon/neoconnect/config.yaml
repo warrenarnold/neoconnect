@@ -1,0 +1,25 @@
+name: "NeoConnect"
+version: "0.1.0"
+slug: "neoconnect"
+description: "DSC PowerSeries Neo alarm panels over TL280 (ITv2) - fork of NeoHub with a panel API"
+url: "https://github.com/warrenarnold/neoconnect"
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8080
+panel_icon: mdi:shield-home
+panel_title: "NeoConnect"
+ports:
+  3072/tcp: 3072
+  8080/tcp: null
+ports_description:
+  3072/tcp: "DSC panel ITv2 connection (TL280 integration server port)"
+  8080/tcp: "NeoConnect API (internal only; not exposed on the LAN)"
+map:
+  - addon_config:rw
+options: {}
+schema: {}

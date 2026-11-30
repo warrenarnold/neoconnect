@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to NeoConnect",
+        "description": "Connect to the NeoConnect add-on (or a NeoHub server) that talks to your DSC Neo panel.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "Use SSL",
+          "access_token": "Access token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "NeoConnect discovered",
+        "description": "The NeoConnect add-on was found at {host}:{port}. Set it up?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Can't connect. Check the host and port."
+    },
+    "abort": {
+      "already_configured": "This NeoConnect add-on is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NeoConnect options",
+        "description": "Optional: an access code used for zone bypass when none is given in the call. Leave blank to require a code each time (recommended).",
+        "data": {
+          "bypass_code": "Default bypass code"
+        }
+      }
+    }
+  },
+  "services": {
+    "bypass_zone": {
+      "name": "Bypass zone",
+      "description": "Bypass or unbypass a zone and wait for the panel to confirm.",
+      "fields": {
+        "zone": {
+          "name": "Zone",
+          "description": "Zone number."
+        },
+        "bypass": {
+          "name": "Bypass",
+          "description": "On to bypass, off to restore."
+        },
+        "partition": {
+          "name": "Partition",
+          "description": "Partition to send the command on (default: the zone's first partition)."
+        },
+        "code": {
+          "name": "Access code",
+          "description": "User code for the bypass. Not stored."
+        }
+      }
+    },
+    "read_panel_config": {
+      "name": "Read panel config",
+      "description": "Return zone types, attributes, partitions and labels from the panel.",
+      "fields": {
+        "refresh": {
+          "name": "Refresh",
+          "description": "Re-read from the panel (enters programming mode briefly) instead of the add-on's cache."
+        }
+      }
+    },
+    "set_zone_partitions": {
+      "name": "Set zone partitions",
+      "description": "Choose which partitions a zone belongs to (installer programming).",
+      "fields": {
+        "zone": {
+          "name": "Zone",
+          "description": "Zone number."
+        },
+        "partitions": {
+          "name": "Partitions",
+          "description": "Partitions the zone should be in."
+        }
+      }
+    },
+    "set_partition_enabled": {
+      "name": "Enable/disable partition",
+      "description": "Turn a partition on or off (installer programming). Partition 1 can't be disabled.",
+      "fields": {
+        "partition": {
+          "name": "Partition",
+          "description": "Partition number."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "On to enable."
+        }
+      }
+    }
+  }
+}

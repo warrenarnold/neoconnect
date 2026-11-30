@@ -1,7 +1,15 @@
 # NeoConnect ↔ upstream NeoHub
 
 NeoConnect is Warren's private fork of **BrianHumlicek/NeoHub** (GPLv3), plus a Home Assistant
-integration (`ha/`) and add-on packaging (`addon/`).
+integration (`custom_components/neoconnect`, based on Brian's MIT-licensed NeoHub HA integration and
+merged with the old NeoHub Tools), a bypass card (`cards/`) and add-on packaging (`addon/neoconnect`).
+
+Two upstreams:
+- **Add-on (C#)**: https://github.com/BrianHumlicek/NeoHub, rebased (see below).
+- **Integration (Python)**: https://github.com/BrianHumlicek/NeoHub-Home-Assistant-Integration, vendored
+  into `custom_components/neoconnect` at commit `6ebc3e0`. Not rebased: when Brian changes it, diff his
+  `custom_components/neohub` against that commit and port the relevant changes by hand (mostly
+  `pyneohub/client.py`, `alarm_control_panel.py`, `binary_sensor.py`).
 
 - Upstream repo: https://github.com/BrianHumlicek/NeoHub
 - Base commit: `61a1a0e` ("Final audit review. add load/save, change page to load on opening…")
@@ -18,7 +26,8 @@ integration (`ha/`) and add-on packaging (`addon/`).
 | change: keep Null zones visible | NeoConnect only | one constant in PanelConfigurationHandler |
 | feat(tlink): panel traffic log + raw ITv2 messages | NeoConnect | touches SessionMediator + MessageFactory (likely rebase conflict points) |
 | feat(api): panel programming REST API | NeoConnect | new file ConfigApi.cs + 1 line in Program.cs |
-| addon/, ha/, docs | NeoConnect | not in upstream at all, never conflicts |
+| addon/, custom_components/, cards/, tests/, tools/ | NeoConnect | not in upstream at all, never conflicts |
+| README.md replaced; upstream README moved to docs/NeoHub-README.md | NeoConnect | on rebase, keep ours |
 
 ## Separate tool: panel sweep / dig (not part of NeoConnect)
 
@@ -55,8 +64,11 @@ Asking Claude: "rebase NeoConnect onto upstream" — this file has everything ne
 2. robocopy `NeoHub\NeoHub\publish` → `\\<ha>\addons\neohub_custom\app` (/MIR)
 3. Copy `addon\neohub_custom\config.yaml` + `Dockerfile` to `\\<ha>\addons\neohub_custom\`, bump `version`
 4. HA: Settings → Add-ons → Check for updates → update "NeoHub (Warren build)". Panel reconnects in ~3–5 min.
-5. HA integration: copy `ha\custom_components\neohub_tools` → `\\<ha>\config\custom_components\`, and
-   `ha\www\alarm-bypass-card.js` → `\\<ha>\config\www\`; restart HA / bump the card resource `?v=`.
+5. HA integration: copy `custom_components\neoconnect` → `\\<ha>\config\custom_components\`, and
+   `cards\alarm-bypass-card.js` → `\\<ha>\config\www\`; restart HA / bump the card resource `?v=`.
+
+Integration tests (fake add-on, no panel needed):
+`python -m venv .venv; .venv\Scripts\pip install pytest-homeassistant-custom-component; .venv\Scripts\pytest`
 
 ## Never commit
 
@@ -66,7 +78,8 @@ Panel/installer/user/DLS codes, the panel session id, IPs, DLS account files, sw
 
 ## Planned (NeoConnect roadmap)
 
-- Rename add-on + integration to **NeoConnect**; merge `neohub_tools` into a single integration that
-  replaces Brian's `neohub` HA integration, keeping existing entity IDs.
-- Per-zone last-activity / low-battery / supervision sensors + "not reported in 24h" alert.
+- ~~Rename to NeoConnect; merge neohub_tools + Brian's integration, keeping entity IDs~~ (done, not yet installed).
+- ~~Per-zone trouble sensors (low battery, supervision, tamper, fault)~~ (done). Still to do: "not reported in 24h" alert.
+- Switch in the add-on to disable panel writes (needed before any public release).
+- Add-on built from source in CI (GitHub Actions to ghcr) so it installs straight from this repo.
 - Stop the periodic user-code reads that flood the event log.

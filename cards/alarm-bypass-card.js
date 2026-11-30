@@ -1,4 +1,4 @@
-// Alarm Bypass Card — tick zones, press Apply, enter PIN. PIN goes straight to the panel (via neohub_tools.bypass_zone) and is never stored.
+// Alarm Bypass Card — tick zones, press Apply, enter PIN. PIN goes straight to the panel (via neoconnect.bypass_zone, or neohub_tools.bypass_zone on older installs) and is never stored.
 class AlarmBypassCard extends HTMLElement {
   setConfig(config) {
     this.config = config || {};
@@ -16,14 +16,22 @@ class AlarmBypassCard extends HTMLElement {
 
   _zones() {
     const h = this._hass;
+    // Bypass switches: NeoConnect / NeoHub Tools switches carry zone_number + zone_open attributes.
+    const sensorFor = (zone, sw) => {
+      const legacy = sw.replace('switch.neohub_tools_bypass_', 'binary_sensor.alarm_');
+      if (h.states[legacy]) return legacy;
+      return Object.keys(h.states).find(e => e.startsWith('binary_sensor.') && !e.endsWith('_trouble')
+        && h.states[e].attributes.zone_number === zone && 'bypassed' in h.states[e].attributes);
+    };
     return Object.keys(h.states)
-      .filter(e => e.startsWith('switch.neohub_tools_bypass_'))
+      .filter(e => e.startsWith('switch.') && h.states[e].attributes.zone_number !== undefined
+        && 'zone_open' in h.states[e].attributes)
       .map(sw => {
         const s = h.states[sw];
-        const sensor = sw.replace('switch.neohub_tools_bypass_', 'binary_sensor.alarm_');
-        const ss = h.states[sensor];
+        const sensor = sensorFor(s.attributes.zone_number, sw);
+        const ss = sensor ? h.states[sensor] : undefined;
         const name = (ss && ss.attributes.friendly_name ? ss.attributes.friendly_name : s.attributes.friendly_name || sw)
-          .replace('DSC Neo Alarm ', '').replace('NeoHub Tools Bypass ', '').replace(/ Sensor$/, ' PIR');
+          .replace('DSC Neo Alarm ', '').replace('NeoHub Tools Bypass ', '').replace(/^Bypass /, '').replace(/ Sensor$/, ' PIR');
         const types = this.config.zone_types || {};
         const ztype = types[s.attributes.zone_number];
         const notArmed = ztype === 'Not armed';
@@ -35,6 +43,11 @@ class AlarmBypassCard extends HTMLElement {
       .filter(z => !(this.config.exclude || ['key_switch', 'system_tamper', 'fake_dly', 'delay_zone'])
         .some(x => z.sw.includes(x)))
       .sort((a, b) => (a.zone || 0) - (b.zone || 0));
+  }
+  // Service domain: card option service_domain, else NeoConnect if installed, else legacy NeoHub Tools.
+  _domain() {
+    const svc = (this._hass && this._hass.services) || {};
+    return this.config.service_domain || (svc.neoconnect ? 'neoconnect' : 'neohub_tools');
   }
   _checked(z) { return z.sw in this._desired ? this._desired[z.sw] : z.bypassed; }
   _changes() {
@@ -122,7 +135,7 @@ class AlarmBypassCard extends HTMLElement {
     for (const z of changes) {
       try {
         // notifyOnError=false: errors are shown in this card's own toast instead of HA's generic one
-        await this._hass.callService('neohub_tools', 'bypass_zone', { zone: z.zone, bypass: this._desired[z.sw], code }, undefined, false);
+        await this._hass.callService(this._domain(), 'bypass_zone', { zone: z.zone, bypass: this._desired[z.sw], code }, undefined, false);
         ok.push(`${this._desired[z.sw] ? 'Bypassed' : 'Un-bypassed'} ${z.name}`);
       } catch (e) { errs.push(`${z.name}: ${(e && e.message) || e}`); }
       this._sending.done++;

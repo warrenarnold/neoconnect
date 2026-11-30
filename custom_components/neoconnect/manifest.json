@@ -1,0 +1,12 @@
+{
+  "domain": "neoconnect",
+  "name": "NeoConnect (DSC PowerSeries Neo)",
+  "codeowners": ["@warrenarnold"],
+  "config_flow": true,
+  "documentation": "https://github.com/warrenarnold/neoconnect",
+  "issue_tracker": "https://github.com/warrenarnold/neoconnect/issues",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.3.0"
+}

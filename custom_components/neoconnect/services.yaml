@@ -4,19 +4,17 @@ bypass_zone:
       required: true
       example: 22
       selector:
-        number:
-          min: 1
-          max: 128
-          mode: box
+        number: {min: 1, max: 128, mode: box}
     bypass:
       default: true
       selector:
         boolean:
+    partition:
+      selector:
+        number: {min: 1, max: 8, mode: box}
     code:
       selector:
-        text:
-          type: password
-
+        text: {type: password}
 read_panel_config:
   fields:
     refresh:
@@ -29,10 +27,7 @@ set_zone_partitions:
       required: true
       example: 23
       selector:
-        number:
-          min: 1
-          max: 128
-          mode: box
+        number: {min: 1, max: 128, mode: box}
     partitions:
       required: true
       example: [2]
@@ -46,10 +41,7 @@ set_partition_enabled:
       required: true
       example: 2
       selector:
-        number:
-          min: 2
-          max: 8
-          mode: box
+        number: {min: 2, max: 8, mode: box}
     enabled:
       default: true
       selector:
