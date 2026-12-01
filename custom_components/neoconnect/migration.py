@@ -49,6 +49,10 @@ def async_migrate_legacy_entities(hass: HomeAssistant, entry: ConfigEntry) -> tu
                     DOMAIN,
                     new_config_entry_id=entry.entry_id,
                 )
+                # Disabling the old entry (needed before migrating) marks its entities disabled_by=config_entry;
+                # they belong to an enabled entry now, so turn them back on.
+                if reg.disabled_by is er.RegistryEntryDisabler.CONFIG_ENTRY:
+                    ent_reg.async_update_entity(reg.entity_id, disabled_by=None)
                 moved += 1
             except ValueError as err:
                 _LOGGER.warning("Could not move %s to NeoConnect: %s", reg.entity_id, err)
