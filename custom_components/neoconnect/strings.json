@@ -27,10 +27,9 @@
     "step": {
       "init": {
         "title": "NeoConnect options",
-        "description": "Optional: an access code used for zone bypass when none is given in the call. Leave blank to require a code each time (recommended). Turn on instant Stay to arm Stay with no exit countdown (Away keeps its exit delay).",
+        "description": "Optional: an access code used for zone bypass when none is given in the call. Leave blank to require a code each time (recommended).",
         "data": {
-          "bypass_code": "Default bypass code",
-          "instant_stay": "Stay arms instantly (no exit delay)"
+          "bypass_code": "Default bypass code"
         }
       }
     }

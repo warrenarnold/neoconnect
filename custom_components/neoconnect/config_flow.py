@@ -14,7 +14,7 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, Tex
 
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
-from .const import CONF_ACCESS_TOKEN, CONF_BYPASS_CODE, CONF_INSTANT_STAY, CONF_SSL, DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SSL, DOMAIN
+from .const import CONF_ACCESS_TOKEN, CONF_BYPASS_CODE, CONF_SSL, DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SSL, DOMAIN
 from .pyneohub import NeoHubClient, NeoHubConnectionError
 
 _LOGGER = logging.getLogger(__name__)
@@ -127,12 +127,10 @@ class NeoConnectOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
         current = self.config_entry.options.get(CONF_BYPASS_CODE, "")
-        instant = bool(self.config_entry.options.get(CONF_INSTANT_STAY, False))
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema({
                 vol.Optional(CONF_BYPASS_CODE, default=current): TextSelector(
                     TextSelectorConfig(type=TextSelectorType.PASSWORD)),
-                vol.Optional(CONF_INSTANT_STAY, default=instant): bool,
             }),
         )

@@ -32,6 +32,3 @@ ATTR_BYPASS = "bypass"
 ATTR_SESSION_ID = "session_id"
 ATTR_PARTITION = "partition"
 ATTR_CODE = "code"
-
-CONF_INSTANT_STAY = "instant_stay"
-
