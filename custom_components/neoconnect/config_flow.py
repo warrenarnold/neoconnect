@@ -58,6 +58,30 @@ class NeoConnectConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the add-on host/port (e.g. after renaming the add-on) without losing entities."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data = {**entry.data, **user_input}
+            if await self._test_connection(data):
+                return self.async_update_reload_and_abort(
+                    entry,
+                    unique_id=f"{data[CONF_HOST]}:{data[CONF_PORT]}",
+                    title=f"NeoConnect ({data[CONF_HOST]})",
+                    data=data,
+                )
+            errors["base"] = "cannot_connect"
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({
+                vol.Required(CONF_HOST, default=entry.data.get(CONF_HOST, DEFAULT_HOST)): str,
+                vol.Required(CONF_PORT, default=entry.data.get(CONF_PORT, DEFAULT_PORT)): int,
+            }),
+            errors=errors,
+        )
     async def async_step_hassio(
         self, discovery_info: HassioServiceInfo
     ) -> ConfigFlowResult:

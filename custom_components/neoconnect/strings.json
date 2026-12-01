@@ -11,6 +11,11 @@
           "access_token": "Access token"
         }
       },
+      "reconfigure": {
+        "title": "Change NeoConnect connection",
+        "description": "Host and port of the NeoConnect add-on.",
+        "data": { "host": "Host", "port": "Port" }
+      },
       "hassio_confirm": {
         "title": "NeoConnect discovered",
         "description": "The NeoConnect add-on was found at {host}:{port}. Set it up?"
@@ -20,7 +25,8 @@
       "cannot_connect": "Can't connect. Check the host and port."
     },
     "abort": {
-      "already_configured": "This NeoConnect add-on is already set up."
+      "already_configured": "This NeoConnect add-on is already set up.",
+      "reconfigure_successful": "Connection updated."
     }
   },
   "options": {
