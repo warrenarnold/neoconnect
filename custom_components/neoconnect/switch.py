@@ -19,7 +19,7 @@ from .coordinator import NeoConnectCoordinator
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator: NeoConnectCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        ZoneBypassSwitch(coordinator, sid, session.get("name", f"DSC Neo {sid}"), int(z["zone_number"]))
+        ZoneBypassSwitch(coordinator, sid, (session.get("name") if session.get("name") not in (None, "", sid) else "DSC Neo Alarm"), int(z["zone_number"]))
         for sid, session in coordinator.state.items()
         for z in session.get("zones", [])
     )

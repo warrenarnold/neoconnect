@@ -43,7 +43,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     coordinator: NeoConnectCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[BinarySensorEntity] = []
     for session_id, session in coordinator.state.items():
-        session_name = session.get("name", f"DSC Neo {session_id}")
+        session_name = session.get("name") or session_id
+        if session_name == session_id:
+            session_name = "DSC Neo Alarm"
         for zone in session.get("zones", []):
             zn = zone["zone_number"]
             name = zone.get("name", f"Zone {zn}")

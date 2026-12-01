@@ -43,7 +43,9 @@ async def async_setup_entry(
 
     entities: list[DscAlarmPanel] = []
     for session_id, session in coordinator.state.items():
-        session_name = session.get("name", f"DSC Neo {session_id}")
+        session_name = session.get("name") or session_id
+        if session_name == session_id:
+            session_name = "DSC Neo Alarm"
         for partition in session.get("partitions", []):
             entities.append(
                 DscAlarmPanel(
