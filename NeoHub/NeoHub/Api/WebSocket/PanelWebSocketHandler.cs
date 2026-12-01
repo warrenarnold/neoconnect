@@ -142,6 +142,19 @@ namespace NeoHub.Api.WebSocket
                         await HandleArmCommandAsync(webSocket, armHome, DSC.TLink.ITv2.Enumerations.ArmingMode.StayArm, clientId);
                         break;
 
+                    case ArmHomeInstantMessage armHomeInstant:
+                        await HandleArmCommandAsync(webSocket, armHomeInstant, DSC.TLink.ITv2.Enumerations.ArmingMode.InstantStayArm, clientId);
+                        break;
+
+                    case ArmModeMessage armMode:
+                        if (armMode.Mode == 0 || !Enum.IsDefined(typeof(DSC.TLink.ITv2.Enumerations.ArmingMode), armMode.Mode))
+                        {
+                            await SendErrorAsync(webSocket, $"Unsupported arming mode {armMode.Mode}", clientId);
+                            break;
+                        }
+                        await HandleArmCommandAsync(webSocket, armMode, (DSC.TLink.ITv2.Enumerations.ArmingMode)armMode.Mode, clientId);
+                        break;
+
                     case ArmNightMessage armNight:
                         await HandleArmCommandAsync(webSocket, armNight, DSC.TLink.ITv2.Enumerations.ArmingMode.NightArm, clientId);
                         break;

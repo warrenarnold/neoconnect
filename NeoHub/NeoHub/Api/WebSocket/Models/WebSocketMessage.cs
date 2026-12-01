@@ -9,6 +9,8 @@ namespace NeoHub.Api.WebSocket.Models
     [JsonDerivedType(typeof(ArmAwayMessage), "arm_away")]
     [JsonDerivedType(typeof(ArmHomeMessage), "arm_home")]
     [JsonDerivedType(typeof(ArmNightMessage), "arm_night")]
+    [JsonDerivedType(typeof(ArmHomeInstantMessage), "arm_home_instant")]
+    [JsonDerivedType(typeof(ArmModeMessage), "arm_mode")]
     [JsonDerivedType(typeof(DisarmMessage), "disarm")]
     [JsonDerivedType(typeof(BypassZoneMessage), "bypass_zone")]
     [JsonDerivedType(typeof(FullStateMessage), "full_state")]
@@ -31,6 +33,13 @@ namespace NeoHub.Api.WebSocket.Models
     public record ArmAwayMessage : ArmCommandMessage;
     public record ArmHomeMessage : ArmCommandMessage;
     public record ArmNightMessage : ArmCommandMessage;
+    /// <summary>Stay arm with no exit delay (ITv2 arming mode 17, InstantStayArm).</summary>
+    public record ArmHomeInstantMessage : ArmCommandMessage;
+    /// <summary>Arm with any ITv2 arming mode number (e.g. 7 = stay no entry delay, 8 = away no entry delay).</summary>
+    public record ArmModeMessage : ArmCommandMessage
+    {
+        public required byte Mode { get; init; }
+    }
     public record DisarmMessage : ArmCommandMessage;
 
     public record BypassZoneMessage : WebSocketMessage

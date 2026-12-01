@@ -17,7 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SIGNAL_CONNECTION_STATE, SIGNAL_STATE_UPDATED
+from .const import CONF_INSTANT_STAY, DOMAIN, SIGNAL_CONNECTION_STATE, SIGNAL_STATE_UPDATED
 from .coordinator import NeoConnectCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,6 +56,7 @@ async def async_setup_entry(
                         f"Partition {partition['partition_number']}",
                     ),
                     initial_status=partition.get("status", "unknown"),
+                    instant_stay=bool(entry.options.get(CONF_INSTANT_STAY, False)),
                 )
             )
 
@@ -82,12 +83,14 @@ class DscAlarmPanel(AlarmControlPanelEntity):
         partition_number: int,
         partition_name: str,
         initial_status: str,
+        instant_stay: bool = False,
     ) -> None:
         """Initialize the alarm panel entity."""
         self._coordinator = coordinator
         self._session_id = session_id
         self._partition_number = partition_number
         self._status = initial_status
+        self._instant_stay = instant_stay
         self._attr_unique_id = f"{session_id}_partition_{partition_number}"
         self._attr_name = partition_name
         self._attr_device_info = DeviceInfo(
@@ -143,7 +146,12 @@ class DscAlarmPanel(AlarmControlPanelEntity):
         )
 
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
-        """Send arm home (stay) command."""
+        """Send arm home (stay) command; instant (no exit delay) when enabled in options."""
+        if self._instant_stay:
+            await self._coordinator.client.arm_home_instant(
+                self._session_id, self._partition_number, code
+            )
+            return
         await self._coordinator.client.arm_home(
             self._session_id, self._partition_number, code
         )

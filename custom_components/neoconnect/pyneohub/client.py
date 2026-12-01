@@ -416,6 +416,33 @@ class NeoHubClient:
             }
         )
 
+    async def arm_home_instant(
+        self, session_id: str, partition_number: int, code: str | None = None
+    ) -> None:
+        """Send an instant stay arm (no exit delay; NeoConnect add-on only)."""
+        await self._send(
+            {
+                "type": "arm_home_instant",
+                "session_id": session_id,
+                "partition_number": partition_number,
+                "code": code,
+            }
+        )
+
+    async def arm_mode(
+        self, session_id: str, partition_number: int, mode: int, code: str | None = None
+    ) -> None:
+        """Arm with a raw ITv2 arming mode number (NeoConnect add-on only)."""
+        await self._send(
+            {
+                "type": "arm_mode",
+                "session_id": session_id,
+                "partition_number": partition_number,
+                "mode": int(mode),
+                "code": code,
+            }
+        )
+
     async def arm_night(
         self, session_id: str, partition_number: int, code: str | None = None
     ) -> None:
